@@ -1,20 +1,47 @@
-using UnityEngine;
+﻿using UnityEngine;
 
-public class Movement : MonoBehaviour
+public class PlayerMovement : MonoBehaviour
 {
-    private Rigidbody rb;
-    public float speed = 10f;
+    public float speed = 6f;
+    public float gravity = -9.81f;
+    public float jumpHeight = 2f;
+
+    private CharacterController controller;
+    private Vector3 velocity;
+    private bool isGrounded;
+
     void Start()
     {
-        rb = GetComponent<Rigidbody>();
+        controller = GetComponent<CharacterController>();
     }
-    private void FixedUpdate()
+
+    void Update()
     {
-        float moveX = Input.GetAxis("Horizontal");
-        float moveZ = Input.GetAxis("Vertical");
+        // Проверка земли
+        isGrounded = controller.isGrounded;
 
-        Vector3 movement = new Vector3(moveX, 0f, moveZ);
+        if (isGrounded && velocity.y < 0)
+        {
+            velocity.y = -2f; // маленькое прижатие к земле
+        }
 
-        rb.AddForce(movement * speed, ForceMode.Force);
+        // Движение
+        float x = Input.GetAxis("Horizontal");
+        float z = Input.GetAxis("Vertical");
+
+        Vector3 move = transform.right * x + transform.forward * z;
+
+        controller.Move(move * speed * Time.deltaTime);
+
+        // Прыжок
+        if (Input.GetButtonDown("Jump") && isGrounded)
+        {
+            velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+        }
+
+        // Гравитация
+        velocity.y += gravity * Time.deltaTime;
+
+        controller.Move(velocity * Time.deltaTime);
     }
 }
